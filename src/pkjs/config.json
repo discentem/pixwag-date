@@ -1,0 +1,17 @@
+[
+  { "type": "heading", "defaultValue": "Pixwag Color Date" },
+  { "type": "section", "items": [
+    { "type": "heading", "defaultValue": "Time Colors" },
+    { "type": "color", "messageKey": "HourColor", "defaultValue": "ffffff", "label": "Hours Color" },
+    { "type": "color", "messageKey": "MinuteColor", "defaultValue": "aaaaaa", "label": "Minutes Color" }
+  ]},
+  { "type": "section", "items": [
+    { "type": "heading", "defaultValue": "Layout" },
+    { "type": "toggle", "messageKey": "ShowDate", "label": "Show the date", "defaultValue": true }
+  ]},
+  { "type": "section", "items": [
+    { "type": "heading", "defaultValue": "Background" },
+    { "type": "color", "messageKey": "BackgroundColor", "defaultValue": "000000", "label": "Background Color" }
+  ]},
+  { "type": "submit", "defaultValue": "Save Settings" }
+]

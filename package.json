@@ -1,0 +1,21 @@
+{
+  "name": "pixwag-date",
+  "author": "User",
+  "version": "1.2.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
+  "pebble": {
+    "displayName": "Pixwag Color Date",
+    "uuid": "e30131b3-5b6e-42bd-929f-e43b6adc6bc3",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["basalt", "chalk", "emery", "gabbro"],
+    "watchapp": { "watchface": true },
+    "messageKeys": ["HourColor", "MinuteColor", "BackgroundColor", "ShowDate"],
+    "capabilities": ["configurable"],
+    "resources": { "media": [] }
+  }
+}
