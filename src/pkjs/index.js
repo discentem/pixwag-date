@@ -12,6 +12,15 @@ function customClay() {
     if (platform && platform !== 'chalk' && platform !== 'gabbro') {
       clayConfig.getItemById('roundWarning').hide();
     }
+
+    // The date color picker only matters when the custom color is on.
+    var custom = clayConfig.getItemByMessageKey('CustomDateColor');
+    var color = clayConfig.getItemById('dateColor');
+    function sync() {
+      if (custom.get()) color.show(); else color.hide();
+    }
+    custom.on('change', sync);
+    sync();
   });
 }
 

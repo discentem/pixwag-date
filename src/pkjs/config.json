@@ -1,18 +1,101 @@
 [
-  { "type": "heading", "defaultValue": "Pixwag Color Date" },
-  { "type": "section", "items": [
-    { "type": "heading", "defaultValue": "Time Colors" },
-    { "type": "color", "messageKey": "HourColor", "defaultValue": "ffffff", "label": "Hours Color" },
-    { "type": "color", "messageKey": "MinuteColor", "defaultValue": "aaaaaa", "label": "Minutes Color" }
-  ]},
-  { "type": "section", "items": [
-    { "type": "heading", "defaultValue": "Layout" },
-    { "type": "toggle", "messageKey": "ShowDate", "label": "Show the date", "defaultValue": true },
-    { "type": "text", "id": "roundWarning", "defaultValue": "<b>Heads up:</b> on round watches (Time Round, Round 2) the date is cut by the curved edge and may not look good. Turn it off if it does." }
-  ]},
-  { "type": "section", "items": [
-    { "type": "heading", "defaultValue": "Background" },
-    { "type": "color", "messageKey": "BackgroundColor", "defaultValue": "000000", "label": "Background Color" }
-  ]},
-  { "type": "submit", "defaultValue": "Save Settings" }
+  {
+    "type": "heading",
+    "defaultValue": "Pixwag Color Date"
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
+        "defaultValue": "Time Colors"
+      },
+      {
+        "type": "color",
+        "messageKey": "HourColor",
+        "defaultValue": "ffffff",
+        "label": "Hours Color"
+      },
+      {
+        "type": "color",
+        "messageKey": "MinuteColor",
+        "defaultValue": "aaaaaa",
+        "label": "Minutes Color"
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
+        "defaultValue": "Layout"
+      },
+      {
+        "type": "toggle",
+        "messageKey": "ShowDate",
+        "label": "Show the date",
+        "defaultValue": true
+      },
+      {
+        "type": "text",
+        "id": "roundWarning",
+        "defaultValue": "<b>Heads up:</b> on round watches (Time Round, Round 2) the date is cut by the curved edge and may not look good. Turn it off if it does."
+      },
+      {
+        "type": "select",
+        "messageKey": "DatePosition",
+        "label": "Date position",
+        "defaultValue": "0",
+        "options": [
+          {
+            "label": "Bottom of the minutes",
+            "value": "0"
+          },
+          {
+            "label": "Top of the hours",
+            "value": "1"
+          },
+          {
+            "label": "Between the rows",
+            "value": "2"
+          }
+        ],
+        "description": "On round watches, Between the rows fits best."
+      },
+      {
+        "type": "toggle",
+        "messageKey": "CustomDateColor",
+        "label": "Custom date color",
+        "defaultValue": false,
+        "description": "Off: the date is cut out of its strip, or uses the hour and minute colors between the rows."
+      },
+      {
+        "type": "color",
+        "id": "dateColor",
+        "messageKey": "DateColor",
+        "defaultValue": "ffffff",
+        "label": "Date color"
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
+        "defaultValue": "Background"
+      },
+      {
+        "type": "color",
+        "messageKey": "BackgroundColor",
+        "defaultValue": "000000",
+        "label": "Background Color"
+      }
+    ]
+  },
+  {
+    "type": "submit",
+    "defaultValue": "Save Settings"
+  }
 ]

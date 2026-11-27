@@ -14,7 +14,7 @@
     "enableMultiJS": true,
     "targetPlatforms": ["basalt", "chalk", "emery", "gabbro"],
     "watchapp": { "watchface": true },
-    "messageKeys": ["HourColor", "MinuteColor", "BackgroundColor", "ShowDate"],
+    "messageKeys": ["HourColor", "MinuteColor", "BackgroundColor", "ShowDate", "DateColor", "CustomDateColor", "DatePosition"],
     "capabilities": ["configurable"],
     "resources": { "media": [] }
   }

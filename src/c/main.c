@@ -10,7 +10,13 @@ typedef struct {
   GColor minute;
   GColor bg;
   bool show_date;
+  // Added later: kept at the end so settings saved by older versions still load.
+  GColor date_color;
+  bool custom_date_color;  // false: knocked out of the strip / row colours
+  uint8_t date_pos;        // POS_*
 } Settings;
+
+enum { POS_BOTTOM = 0, POS_TOP = 1, POS_BETWEEN = 2 };
 
 static Settings s_settings;
 static Window *s_window;
@@ -27,6 +33,9 @@ static void settings_defaults(void) {
   s_settings.bg = GColorBlack;
   // Round screens clip the date, so it starts off there (see README).
   s_settings.show_date = PBL_IF_ROUND_ELSE(false, true);
+  s_settings.date_color = GColorWhite;
+  s_settings.custom_date_color = false;
+  s_settings.date_pos = POS_BOTTOM;
 }
 
 static void settings_load(void) {
@@ -40,6 +49,13 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   if ((t = dict_find(iter, MESSAGE_KEY_MinuteColor))) s_settings.minute = GColorFromHEX(t->value->int32);
   if ((t = dict_find(iter, MESSAGE_KEY_BackgroundColor))) s_settings.bg = GColorFromHEX(t->value->int32);
   if ((t = dict_find(iter, MESSAGE_KEY_ShowDate))) s_settings.show_date = t->value->uint8 != 0;
+  if ((t = dict_find(iter, MESSAGE_KEY_DateColor))) s_settings.date_color = GColorFromHEX(t->value->int32);
+  if ((t = dict_find(iter, MESSAGE_KEY_CustomDateColor))) s_settings.custom_date_color = t->value->uint8 != 0;
+  if ((t = dict_find(iter, MESSAGE_KEY_DatePosition))) {
+    // Clay sends select values as strings.
+    int pos = t->type == TUPLE_CSTRING ? atoi(t->value->cstring) : (int)t->value->int32;
+    s_settings.date_pos = (pos >= POS_BOTTOM && pos <= POS_BETWEEN) ? pos : POS_BOTTOM;
+  }
   persist_write_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
   window_set_background_color(s_window, s_settings.bg);
   layer_mark_dirty(s_canvas);
@@ -116,39 +132,71 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 
   bool big = W >= 200;
 
-  // The four blocks run edge to edge, split by a thin gutter. With the date on,
-  // it is knocked out (background colour) of the bottom of the two minute
-  // blocks, below the lowest slit (at 67% of the block height).
+  // The four blocks run edge to edge. Where the date goes depends on the setting:
+  //   bottom:  knocked out of a strip at the bottom of the two minute blocks
+  //   top:     knocked out of a strip at the top of the two hour blocks
+  //   between: in a band between the two rows
+  // The strips sit clear of the digits' slits (33% and 67% of the block height).
+  bool date = s_settings.show_date;
+  int pos = s_settings.date_pos;
+  bool between = date && pos == POS_BETWEEN;
+  bool top = date && pos == POS_TOP, bottom = date && pos == POS_BOTTOM;
+  int band = between ? (big ? 30 : 22) : t;
   int cw = (W - t) / 2;      // left column width
-  int ch = (H - t) / 2;      // top row height
+  int ch = (H - band) / 2;   // top row height
   int rx = cw + t, rw = W - rx;
-  int by = ch + t, bh = H - by;
+  int by = ch + band, bh = H - by;
 
   GRect cells[4] = {
     GRect(0, 0, cw, ch), GRect(rx, 0, rw, ch),
     GRect(0, by, cw, bh), GRect(rx, by, rw, bh),
   };
 
-  int sh = big ? 26 : 20;                  // strip height
-  int mb = PBL_IF_ROUND_ELSE(H * 6 / 100, 0);  // lift off the curved edge
-  GRect strip = GRect(0, bh - mb - sh, 0, sh);
+  int sh = big ? 26 : 20;                          // strip height
+  int margin = PBL_IF_ROUND_ELSE(H * 6 / 100, 0);  // lift off the curved edge
+  int strip_y = top ? margin : bh - margin - sh;   // relative to its block
   for (int i = 0; i < 4; i++) {
-    GRect s = GRect(0, strip.origin.y, cells[i].size.w, s_settings.show_date && i >= 2 ? sh : 0);
+    bool has_strip = (top && i < 2) || (bottom && i >= 2);
+    GRect strip = GRect(0, strip_y, cells[i].size.w, has_strip ? sh : 0);
     draw_digit(ctx, cells[i], s_digits[i], i < 2 ? s_settings.hour : s_settings.minute,
-               s_settings.bg, t, s);
+               s_settings.bg, t, strip);
   }
 
-  if (s_settings.show_date) {
-    // Weekday in the bottom-left block, day and month in the bottom-right,
-    // both hugging the centre seam so round screens don't clip them.
+  if (date) {
     GFont font = fonts_get_system_font(big ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD);
-    int ty = by + strip.origin.y - (big ? 6 : 4);  // Gothic's capitals sit low in the box
-    int pad = 4;
-    graphics_context_set_text_color(ctx, s_settings.bg);
-    graphics_draw_text(ctx, s_weekday, font, GRect(0, ty, cw - pad, sh + 8),
-                       GTextOverflowModeFill, GTextAlignmentRight, NULL);
-    graphics_draw_text(ctx, s_date, font, GRect(rx + pad, ty, rw - pad, sh + 8),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    // Gothic draws capitals several pixels below the top of its box.
+    int lift = big ? 6 : 4;
+    GColor wd_color, dt_color;
+    if (s_settings.custom_date_color) {
+      wd_color = dt_color = s_settings.date_color;
+    } else if (between) {
+      wd_color = s_settings.hour;
+      dt_color = s_settings.minute;
+    } else {
+      wd_color = dt_color = s_settings.bg;  // knocked out of the strip
+    }
+
+    if (between) {
+      // Weekday flush left, day and month flush right; on round screens keep
+      // the text in from the curved edge.
+      int pad = PBL_IF_ROUND_ELSE(W * 8 / 100, 1);
+      GRect tr = GRect(pad, ch - 1, W - 2 * pad, band + 8);
+      graphics_context_set_text_color(ctx, wd_color);
+      graphics_draw_text(ctx, s_weekday, font, tr, GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+      graphics_context_set_text_color(ctx, dt_color);
+      graphics_draw_text(ctx, s_date, font, tr, GTextOverflowModeFill, GTextAlignmentRight, NULL);
+    } else {
+      // Weekday in the left block, day and month in the right, both hugging
+      // the centre seam so round screens don't clip them.
+      int ty = (top ? 0 : by) + strip_y - lift;
+      int pad = 4;
+      graphics_context_set_text_color(ctx, wd_color);
+      graphics_draw_text(ctx, s_weekday, font, GRect(0, ty, cw - pad, sh + 8),
+                         GTextOverflowModeFill, GTextAlignmentRight, NULL);
+      graphics_context_set_text_color(ctx, dt_color);
+      graphics_draw_text(ctx, s_date, font, GRect(rx + pad, ty, rw - pad, sh + 8),
+                         GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    }
   }
 }
 

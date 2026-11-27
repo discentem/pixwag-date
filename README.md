@@ -17,6 +17,8 @@ the original Pixwag by Alexander Kirov.
 ## Settings
 
 - Hours, minutes and background colours
+- Date position: bottom of the minutes, top of the hours, or between the rows
+- Date color: custom, or cut out of the strip by default
 - Show or hide the date. It is off by default on round watches, where the curved edge clips it, and the settings page warns about that there.
 
 ## Platforms
