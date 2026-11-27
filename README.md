@@ -4,6 +4,11 @@ A full-screen Pixwag-style Pebble watch face. Hours and minutes are drawn as
 solid blocks with digit-shaped cuts, and the date sits in the band between the
 two rows: the weekday on the left, the day and month on the right.
 
+![Preview of the watch face on Pebble Time, Time 2, Time Round and Round 2, in the default colours and a custom colour set](docs/preview.svg)
+
+*Preview rendered from the face's layout code with `tools/preview.js`, not a
+capture from a watch. The date font is a stand-in for Pebble's own.*
+
 Rebuilt from scratch, inspired by "Pixwag Color" by Olibert, itself based on
 the original Pixwag by Alexander Kirov.
 
