@@ -1,8 +1,10 @@
 # Pixwag Color Date
 
 A full-screen Pixwag-style Pebble watch face. Hours and minutes are drawn as
-solid blocks with digit-shaped cuts, and the date sits in the band between the
-two rows: the weekday on the left, the day and month on the right.
+solid blocks with digit-shaped cuts. With the date on, it is knocked out of a
+strip at the bottom of the two minute blocks: the weekday on the left, the day
+and month on the right. The strip fills the bottom of the 1, 4 and 7 cut-outs,
+and on round watches the curved edge clips it, so you may want it off there.
 
 ![Preview of the watch face on Pebble Time, Time 2, Time Round and Round 2, in the default colours and a custom colour set](docs/preview.svg)
 
@@ -15,7 +17,7 @@ the original Pixwag by Alexander Kirov.
 ## Settings
 
 - Hours, minutes and background colours
-- Show or hide the date
+- Show or hide the date. It is off by default on round watches, where the curved edge clips it, and the settings page warns about that there.
 
 ## Platforms
 

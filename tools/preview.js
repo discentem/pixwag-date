@@ -60,15 +60,19 @@ function run(argv) {
       else out.push('<clipPath id="' + id + '"><rect x="' + ox + '" y="' + oy + '" width="' + W + '" height="' + H + '" rx="4"/></clipPath><g clip-path="url(#' + id + ')">');
       rect(ox, oy, W, H, th.bg);
       // Same layout as canvas_update() in src/c/main.c
-      var t = Math.max(2, trunc(W / 48)), big = W >= 200, band = big ? 30 : 22;
-      var cw = trunc((W - t) / 2), ch = trunc((H - band) / 2), rx = cw + t, rw = W - rx, by = ch + band, bh = H - by;
+      var t = Math.max(2, trunc(W / 48)), big = W >= 200;
+      var cw = trunc((W - t) / 2), ch = trunc((H - t) / 2), rx = cw + t, rw = W - rx, by = ch + t, bh = H - by;
       var cells = [[0, 0, cw, ch], [rx, 0, rw, ch], [0, by, cw, bh], [rx, by, rw, bh]];
       var h = f[4], m = f[5], dg = [trunc(h / 10), h % 10, trunc(m / 10), m % 10];
-      for (var i = 0; i < 4; i++) digit(ox, oy, cells[i], dg[i], i < 2 ? th.hour : th.minute, th.bg, t);
-      var fs = big ? 21 : 15, tp = round ? trunc(W * 8 / 100) : 1, base = oy + ch + trunc(band / 2) + Math.round(fs * 0.36);
+      var sh = big ? 26 : 20, mb = round ? trunc(H * 6 / 100) : 0, sy = bh - mb - sh;
+      for (var i = 0; i < 4; i++) {
+        digit(ox, oy, cells[i], dg[i], i < 2 ? th.hour : th.minute, th.bg, t);
+        if (i >= 2) rect(ox + cells[i][0], oy + cells[i][1] + sy, cells[i][2], sh, th.minute);
+      }
+      var fs = big ? 21 : 15, base = oy + by + sy + Math.round(sh / 2) + Math.round(fs * 0.36);
       var font = 'font-family="Arial Narrow, Roboto Condensed, Helvetica, sans-serif" font-weight="bold" font-size="' + fs + '"';
-      out.push('<text x="' + (ox + tp) + '" y="' + base + '" ' + font + ' fill="' + th.hour + '">' + f[6] + '</text>');
-      out.push('<text x="' + (ox + W - tp) + '" y="' + base + '" text-anchor="end" ' + font + ' fill="' + th.minute + '">' + f[7] + '</text>');
+      out.push('<text x="' + (ox + cw - 4) + '" y="' + base + '" text-anchor="end" ' + font + ' fill="' + th.bg + '">' + f[6] + '</text>');
+      out.push('<text x="' + (ox + rx + 4) + '" y="' + base + '" ' + font + ' fill="' + th.bg + '">' + f[7] + '</text>');
       out.push('</g>');
       x += W + gap;
     });

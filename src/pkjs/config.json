@@ -7,7 +7,8 @@
   ]},
   { "type": "section", "items": [
     { "type": "heading", "defaultValue": "Layout" },
-    { "type": "toggle", "messageKey": "ShowDate", "label": "Show the date", "defaultValue": true }
+    { "type": "toggle", "messageKey": "ShowDate", "label": "Show the date", "defaultValue": true },
+    { "type": "text", "id": "roundWarning", "defaultValue": "<b>Heads up:</b> on round watches (Time Round, Round 2) the date is cut by the curved edge and may not look good. Turn it off if it does." }
   ]},
   { "type": "section", "items": [
     { "type": "heading", "defaultValue": "Background" },
