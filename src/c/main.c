@@ -108,7 +108,7 @@ static void draw_digit(GContext *ctx, GRect r, int d, GColor fg, GColor bg, int 
     case 1: clear(&c, 0, 22, 30, 100); break;
     case 2: hslit(&c, 33, 0, 62); hslit(&c, 67, 38, 100); break;
     case 3: hslit(&c, 33, 0, 62); hslit(&c, 67, 0, 62); break;
-    case 4: vslit(&c, 50, 0, 45); clear(&c, 0, 62, 50, 100); break;
+    case 4: vslit(&c, 36, 0, 45); clear(&c, 0, 62, 36, 100); break;
     case 5: hslit(&c, 33, 38, 100); hslit(&c, 67, 0, 62); break;
     case 6: hslit(&c, 33, 38, 100); hslit(&c, 67, 35, 65); break;
     case 7: clear(&c, 0, 28, 60, 100); break;
@@ -116,9 +116,11 @@ static void draw_digit(GContext *ctx, GRect r, int d, GColor fg, GColor bg, int 
     case 9: hslit(&c, 33, 35, 65); hslit(&c, 67, 0, 62); break;
   }
   if (strip.size.h > 0) {
+    // The 4's stem must run straight to the edge, so its strip starts at the stem.
+    int sx = d == 4 ? px(r.size.w, 36) : strip.origin.x;
     graphics_context_set_fill_color(ctx, fg);
-    graphics_fill_rect(ctx, GRect(r.origin.x + strip.origin.x, r.origin.y + strip.origin.y,
-                                  strip.size.w, strip.size.h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(r.origin.x + sx, r.origin.y + strip.origin.y,
+                                  r.size.w - sx, strip.size.h), 0, GCornerNone);
   }
 }
 
