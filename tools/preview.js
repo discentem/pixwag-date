@@ -40,13 +40,13 @@ function run(argv) {
     }
     switch (d) {
       case 0: vs(50, 22, 78); break;
-      case 1: clear(0, 22, 30, 100); break;
+      case 1: clear(0, 22, 26, 100); break;
       case 2: hs(33, 0, 62); hs(67, 38, 100); break;
       case 3: hs(33, 0, 62); hs(67, 0, 62); break;
-      case 4: vs(36, 0, 45); clear(0, 62, 36, 100); break;
+      case 4: vs(30, 0, 45); clear(0, 62, 30, 100); break;
       case 5: hs(33, 38, 100); hs(67, 0, 62); break;
       case 6: hs(33, 38, 100); hs(67, 35, 65); break;
-      case 7: clear(0, 28, 60, 100); break;
+      case 7: clear(0, 28, 30, 100); break;
       case 8: hs(33, 35, 65); hs(67, 35, 65); break;
       case 9: hs(33, 35, 65); hs(67, 0, 62); break;
     }

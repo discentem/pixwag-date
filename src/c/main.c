@@ -72,6 +72,10 @@ typedef struct {
 
 static int px(int len, int pct) { return len * pct / 100; }
 
+// Digits 1, 4 and 7 clear a notch in their bottom-left corner. This is the notch's
+// right edge in percent of the block (0 = the digit has no such notch).
+static int notch_pct(int d) { return d == 1 ? 26 : (d == 4 || d == 7) ? 30 : 0; }
+
 // Clear a rectangle given as percentages of the block.
 static void clear(Cell *c, int x0, int y0, int x1, int y1) {
   GRect r = c->r;
@@ -105,22 +109,20 @@ static void draw_digit(GContext *ctx, GRect r, int d, GColor fg, GColor bg, int 
   Cell c = { ctx, r, t };
   switch (d) {
     case 0: vslit(&c, 50, 22, 78); break;
-    case 1: clear(&c, 0, 22, 30, 100); break;
+    case 1: clear(&c, 0, 22, notch_pct(1), 100); break;
     case 2: hslit(&c, 33, 0, 62); hslit(&c, 67, 38, 100); break;
     case 3: hslit(&c, 33, 0, 62); hslit(&c, 67, 0, 62); break;
-    case 4: vslit(&c, 36, 0, 45); clear(&c, 0, 62, 36, 100); break;
+    case 4: vslit(&c, notch_pct(4), 0, 45); clear(&c, 0, 62, notch_pct(4), 100); break;
     case 5: hslit(&c, 33, 38, 100); hslit(&c, 67, 0, 62); break;
     case 6: hslit(&c, 33, 38, 100); hslit(&c, 67, 35, 65); break;
-    case 7: clear(&c, 0, 28, 60, 100); break;
+    case 7: clear(&c, 0, 28, notch_pct(7), 100); break;
     case 8: hslit(&c, 33, 35, 65); hslit(&c, 67, 35, 65); break;
     case 9: hslit(&c, 33, 35, 65); hslit(&c, 67, 0, 62); break;
   }
   if (strip.size.h > 0) {
-    // The 4's stem must run straight to the edge, so its strip starts at the stem.
-    int sx = d == 4 ? px(r.size.w, 36) : strip.origin.x;
     graphics_context_set_fill_color(ctx, fg);
-    graphics_fill_rect(ctx, GRect(r.origin.x + sx, r.origin.y + strip.origin.y,
-                                  r.size.w - sx, strip.size.h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(r.origin.x + strip.origin.x, r.origin.y + strip.origin.y,
+                                  r.size.w - strip.origin.x, strip.size.h), 0, GCornerNone);
   }
 }
 
@@ -157,15 +159,36 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   int sh = big ? 26 : 20;                          // strip height
   int margin = PBL_IF_ROUND_ELSE(H * 6 / 100, 0);  // lift off the curved edge
   int strip_y = top ? margin : bh - margin - sh;   // relative to its block
+  int pad = 4;                                     // text inset from the centre seam
+  GFont font = fonts_get_system_font(big ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD);
+
+  // A bottom strip would otherwise run across the notch of a 1, 4 or 7 and turn its
+  // straight stem into a hook. Start the strip at the notch edge when the text fits
+  // to the right of it; otherwise fall back to the full-width strip.
+  int strip_x[4] = {0, 0, 0, 0};
+  int date_dx = 0;  // shifts the day/month text clear of a notch in the right block
+  if (bottom) {
+    GRect big_box = GRect(0, 0, W, 100);
+    int ww = graphics_text_layout_get_content_size(s_weekday, font, big_box,
+                                                   GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int dw = graphics_text_layout_get_content_size(s_date, font, big_box,
+                                                   GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int nl = px(cw, notch_pct(s_digits[2]));
+    if (nl > 0 && ww + pad + 2 <= cw - nl) strip_x[2] = nl;
+    int nr = px(rw, notch_pct(s_digits[3]));
+    if (nr > 0 && dw + pad + 2 <= rw - nr) {
+      strip_x[3] = nr;
+      date_dx = nr;
+    }
+  }
   for (int i = 0; i < 4; i++) {
     bool has_strip = (top && i < 2) || (bottom && i >= 2);
-    GRect strip = GRect(0, strip_y, cells[i].size.w, has_strip ? sh : 0);
+    GRect strip = GRect(strip_x[i], strip_y, cells[i].size.w, has_strip ? sh : 0);
     draw_digit(ctx, cells[i], s_digits[i], i < 2 ? s_settings.hour : s_settings.minute,
                s_settings.bg, t, strip);
   }
 
   if (date) {
-    GFont font = fonts_get_system_font(big ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD);
     // Gothic draws capitals several pixels below the top of its box.
     int lift = big ? 6 : 4;
     GColor wd_color, dt_color;
@@ -191,12 +214,11 @@ static void canvas_update(Layer *layer, GContext *ctx) {
       // Weekday in the left block, day and month in the right, both hugging
       // the centre seam so round screens don't clip them.
       int ty = (top ? 0 : by) + strip_y - lift;
-      int pad = 4;
       graphics_context_set_text_color(ctx, wd_color);
       graphics_draw_text(ctx, s_weekday, font, GRect(0, ty, cw - pad, sh + 8),
                          GTextOverflowModeFill, GTextAlignmentRight, NULL);
       graphics_context_set_text_color(ctx, dt_color);
-      graphics_draw_text(ctx, s_date, font, GRect(rx + pad, ty, rw - pad, sh + 8),
+      graphics_draw_text(ctx, s_date, font, GRect(rx + pad + date_dx, ty, rw - pad - date_dx, sh + 8),
                          GTextOverflowModeFill, GTextAlignmentLeft, NULL);
     }
   }
